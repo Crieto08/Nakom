@@ -79,14 +79,15 @@
   const parts = u.parts.map((p, i) => ({...p, l:(i < 26 ? L[i] : L[Math.floor(i / 26) - 1] + L[i % 26])}));
   const lt = p => '<span class="lt' + (p[4] === 'Front' ? ' f' : p[4] === 'HDF' ? ' h' : '') + '">' + p.l + '</span>';
   const tall = u.dims[2] >= 100, heavy = u.dims[0] >= 120 || tall;
+  const has = re => u.hw.some(r => re.test(r[0])), konf = has(/Konfirmat/), hdf = u.parts.some(p => p[4] === 'HDF'), door = has(/zsanér/i), acel = has(/^(Fém|Elektromos|Hajtűláb)/);
   let h = '';
   h += '<section class="page"><div class="cover"><span class="stk"><img src="' + R + 'korpusz_Tahoe.jpg" alt=""><img src="' + R + 'front_Tahoe.webp" alt="" onerror="this.remove()">' + (u.hand ? '<img src="' + R + 'fogantyu.webp" alt="" onerror="this.remove()">' : '') + '</span>' +
        '<div><p class="sub" style="margin:0 0 4px">Összeszerelési útmutató</p><h1>' + esc(u.n) + '</h1><p class="sub">' + esc(u.size) + '</p>' +
        '<dl class="kv"><dt>Méret (sz. × m. × mag.)</dt><dd>' + u.dims.join(' × ') + ' cm</dd><dt>Alkatrészek</dt><dd>' + u.parts.reduce((a, p) => a + p[5], 0) + ' db lap</dd><dt>Vasalat-tételek</dt><dd>' + u.hw.length + '</dd><dt>Szereléshez</dt><dd>' + (heavy ? '2 személy' : '1 személy') + ', kb. ' + u.time + ' perc</dd></dl></div></div></section>';
   h += '<section class="page"><h2>Mielőtt hozzákezd</h2><div class="warn">' +
        (tall ? '<b>Borulásveszély!</b> Az 1 m-nél magasabb bútort a mellékelt borulásgátlóval rögzítse a falhoz. A falhoz megfelelő tiplit és csavart használjon (nincs mellékelve, a fal anyagától függ). ' : '') +
-       'Puha, tiszta felületen (szőnyeg, karton) dolgozzon, hogy a lapok ne karcolódjanak. A konfirmat csavarokat ne húzza túl: akkus csavarozónál használjon alacsony nyomatékot.</div>' +
-       '<p style="margin:18px 0 0"><b>Szükséges szerszámok</b></p><ul class="tools"><li>Akkus csavarozó, PZ2 bit</li><li>Konfirmat imbuszkulcs / 4 mm-es bit</li><li>Kereszthornyú csavarhúzó</li><li>Kalapács (hátfalhoz)</li><li>Mérőszalag</li><li>Vízmérték</li></ul></section>';
+       'Puha, tiszta felületen (szőnyeg, karton) dolgozzon, hogy a lapok ne karcolódjanak. ' + (konf ? 'A konfirmat csavarokat ne húzza túl: akkus' : 'A csavarokat ne húzza túl: akkus') + ' csavarozónál használjon alacsony nyomatékot.</div>' +
+       '<p style="margin:18px 0 0"><b>Szükséges szerszámok</b></p><ul class="tools"><li>Akkus csavarozó, PZ2 bit</li>' + (konf ? '<li>4 mm-es imbuszkulcs vagy bit (konfirmathoz)</li>' : acel ? '<li>Imbuszkulcs-készlet</li>' : '') + '<li>Kereszthornyú csavarhúzó</li>' + (hdf ? '<li>Kalapács (hátfalhoz)</li>' : '') + '<li>Mérőszalag</li><li>Vízmérték</li></ul></section>';
   h += '<section class="page"><h2>Alkatrészek</h2><p class="sub">Méretek milliméterben (hossz × szélesség × vastagság). A betűjelek a lépéseknél is szerepelnek.</p><table><thead><tr><th></th><th>Megnevezés</th><th>Méret</th><th class="c">Db</th></tr></thead><tbody>' +
        parts.map(p => '<tr><td>' + lt(p) + '</td><td>' + esc(p[0]) + '<br><small style="color:var(--mut)">' + (p[4] === 'Front' ? 'front színben' : p[4] === 'HDF' ? 'HDF hátfal' : 'korpusz színben') + '</small></td><td>' + p[1] + ' × ' + p[2] + ' × ' + p[3] + '</td><td class="c">' + p[5] + '</td></tr>').join('') + '</tbody></table></section>';
   h += '<section class="page"><h2>Vasalatok</h2><table><thead><tr><th>Megnevezés</th><th>Kivitel</th><th class="r">Mennyiség</th></tr></thead><tbody>' +
@@ -97,7 +98,7 @@
   h += '<section class="page"><h2>Összeszerelés lépésről lépésre</h2><div class="legend"><span><i style="background:#e8913a"></i>ebben a lépésben</span><span><i style="background:#cfcac4"></i>már összeszerelve</span></div>' +
        u.steps.map((s, i) => '<div class="step"><img class="fig" src="img/' + key + '_' + (i + 1) + '.jpg" alt="' + (i + 1) + '. lépés" loading="lazy"><div><h2><span class="n">' + (i + 1) + '</span>' + esc(s.t) + '</h2><p>' + esc(s.d) + '</p>' +
          (s.p && s.p.length ? '<div class="use">' + parts.filter(p => s.p.includes(p[0])).map(p => '<span>' + p.l + ' – ' + esc(p[0]) + ' ×' + p[5] + '</span>').join('') + '</div>' : '') + '</div></div>').join('') + '</section>';
-  h += '<section class="page"><h2>Ápolás</h2><p>A laminált felületet puha, enyhén nedves ruhával tisztítsa, súrolószert és oldószert ne használjon. Az ajtókat a zsanérok három csavarjával (oldalt, magasság, mélység) utólag is beállíthatja. Kérdés esetén írjon nekünk: <a href="mailto:info@nakom.hu">info@nakom.hu</a>.</p></section>';
+  h += '<section class="page"><h2>Ápolás</h2><p>A laminált felületet puha, enyhén nedves ruhával tisztítsa, súrolószert és oldószert ne használjon. ' + (door ? 'Az ajtókat a zsanérok három csavarjával (oldalt, magasság, mélység) utólag is beállíthatja. ' : '') + 'Kérdés esetén írjon nekünk: <a href="mailto:info@nakom.hu">info@nakom.hu</a>.</p></section>';
   m.innerHTML = h;
 })();
 </script>
