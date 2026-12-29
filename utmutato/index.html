@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Összeszerelési útmutató – NAKOM</title>
+<link rel="icon" href="../assets/favicon.svg">
+<style>
+  :root { --ink:#2b2622; --mut:#6f665e; --line:#e4ddd4; --acc:#c08a4e; --bg:#f7f4f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header.top { background:#211d1a; color:#f1e9df; padding:14px 24px; display:flex; align-items:center; gap:16px; }
+  header.top a { color:inherit; text-decoration:none; display:flex; align-items:center; gap:10px; }
+  header.top b { font-size:20px; letter-spacing:.18em; font-weight:600; }
+  header.top small { display:block; font-size:9px; letter-spacing:.32em; opacity:.75; }
+  header.top .sp { flex:1; }
+  header.top button { background:#d9b48f; color:#211d1a; border:0; border-radius:999px; padding:9px 18px; font:600 14px system-ui; cursor:pointer; }
+  main { max-width:960px; margin:0 auto; padding:28px 20px 60px; }
+  .page { background:#fff; border:1px solid var(--line); border-radius:14px; padding:32px 36px; margin-bottom:22px; }
+  h1 { font-size:30px; margin:0 0 4px; }
+  h2 { font-size:20px; margin:0 0 14px; display:flex; align-items:center; gap:10px; }
+  h2 .n { background:var(--ink); color:#fff; border-radius:50%; width:30px; height:30px; display:inline-grid; place-items:center; font-size:15px; flex:none; }
+  .sub { color:var(--mut); margin:0 0 18px; }
+  .cover { display:grid; grid-template-columns:1.1fr 1fr; gap:28px; align-items:center; }
+  .stk { position:relative; display:block; aspect-ratio:1; border-radius:12px; overflow:hidden; background:#2e2925; }
+  .stk img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:6px 16px; font-size:14px; }
+  .kv dt { color:var(--mut); }
+  .kv dd { margin:0; font-weight:600; }
+  .warn { border-left:4px solid var(--acc); background:#fbf6ef; padding:12px 16px; border-radius:6px; font-size:14px; }
+  .tools { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; padding:0; list-style:none; }
+  .tools li { border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); font-weight:600; }
+  td.c { text-align:center; } td.r { text-align:right; white-space:nowrap; }
+  .lt { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:6px; background:var(--ink); color:#fff; font-weight:700; font-size:13px; }
+  .lt.f { background:var(--acc); } .lt.h { background:#8a8178; }
+  .fig { width:100%; border:1px solid var(--line); border-radius:10px; display:block; background:#fff; }
+  .step { display:grid; grid-template-columns:1.25fr 1fr; gap:24px; align-items:start; padding:20px 0; border-top:1px solid var(--line); }
+  .step:first-of-type { border-top:0; padding-top:4px; }
+  .step p { margin:6px 0 0; }
+  .step .use { margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; }
+  .step .use span { font-size:12px; border:1px solid var(--line); border-radius:6px; padding:3px 8px; }
+  .legend { display:flex; gap:16px; font-size:13px; color:var(--mut); margin:-6px 0 8px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .err { text-align:center; padding:80px 20px; }
+  @media (max-width:720px) { .cover, .step { grid-template-columns:1fr; } .page { padding:22px 18px; } }
+  @media print {
+    body { background:#fff; font-size:12px; }
+    header.top button { display:none; }
+    header.top { background:#fff; color:#000; border-bottom:2px solid #000; padding:8px 0; }
+    main { padding:0; max-width:none; }
+    .page { border:0; border-radius:0; padding:12px 0; page-break-after:always; }
+    .step { page-break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="../"><b>NAKOM</b><small>FURNITURE &amp; DESIGN</small></a>
+  <span class="sp"></span>
+  <button type="button" onclick="print()">Nyomtatás / PDF</button>
+</header>
+<main id="m"><p class="err">Útmutató betöltése…</p></main>
+<script>
+(async () => {
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const key = new URLSearchParams(location.search).get('p') || '';
+  const m = document.getElementById('m');
+  let all;
+  try { all = await (await fetch('adatok.json', {cache:'no-cache'})).json(); } catch (e) { m.innerHTML = '<p class="err">Az útmutatók adatai nem tölthetők be.</p>'; return; }
+  const u = all[key];
+  if (!u) { m.innerHTML = '<div class="page"><h1>Összeszerelési útmutatók</h1><p class="sub">Válasszon terméket:</p><ul>' +
+      Object.entries(all).sort((a, b) => a[1].n.localeCompare(b[1].n, 'hu')).map(([k, v]) => '<li><a href="?p=' + k + '">' + esc(v.n) + ' – ' + esc(v.size) + '</a></li>').join('') + '</ul></div>'; return; }
+  document.title = u.n + ' ' + u.size + ' – összeszerelési útmutató – NAKOM';
+  const R = '../assets/img/butor/r/' + key + '_zart_';
+  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const parts = u.parts.map((p, i) => ({...p, l:(i < 26 ? L[i] : L[Math.floor(i / 26) - 1] + L[i % 26])}));
+  const lt = p => '<span class="lt' + (p[4] === 'Front' ? ' f' : p[4] === 'HDF' ? ' h' : '') + '">' + p.l + '</span>';
+  const tall = u.dims[2] >= 100, heavy = u.dims[0] >= 120 || tall;
+  let h = '';
+  h += '<section class="page"><div class="cover"><span class="stk"><img src="' + R + 'korpusz_Tahoe.jpg" alt=""><img src="' + R + 'front_Tahoe.webp" alt="" onerror="this.remove()">' + (u.hand ? '<img src="' + R + 'fogantyu.webp" alt="" onerror="this.remove()">' : '') + '</span>' +
+       '<div><p class="sub" style="margin:0 0 4px">Összeszerelési útmutató</p><h1>' + esc(u.n) + '</h1><p class="sub">' + esc(u.size) + '</p>' +
+       '<dl class="kv"><dt>Méret (sz. × m. × mag.)</dt><dd>' + u.dims.join(' × ') + ' cm</dd><dt>Alkatrészek</dt><dd>' + u.parts.reduce((a, p) => a + p[5], 0) + ' db lap</dd><dt>Vasalat-tételek</dt><dd>' + u.hw.length + '</dd><dt>Szereléshez</dt><dd>' + (heavy ? '2 személy' : '1 személy') + ', kb. ' + u.time + ' perc</dd></dl></div></div></section>';
+  h += '<section class="page"><h2>Mielőtt hozzákezd</h2><div class="warn">' +
+       (tall ? '<b>Borulásveszély!</b> Az 1 m-nél magasabb bútort a mellékelt borulásgátlóval rögzítse a falhoz. A falhoz megfelelő tiplit és csavart használjon (nincs mellékelve, a fal anyagától függ). ' : '') +
+       'Puha, tiszta felületen (szőnyeg, karton) dolgozzon, hogy a lapok ne karcolódjanak. A konfirmat csavarokat ne húzza túl: akkus csavarozónál használjon alacsony nyomatékot.</div>' +
+       '<p style="margin:18px 0 0"><b>Szükséges szerszámok</b></p><ul class="tools"><li>Akkus csavarozó, PZ2 bit</li><li>Konfirmat imbuszkulcs / 4 mm-es bit</li><li>Kereszthornyú csavarhúzó</li><li>Kalapács (hátfalhoz)</li><li>Mérőszalag</li><li>Vízmérték</li></ul></section>';
+  h += '<section class="page"><h2>Alkatrészek</h2><p class="sub">Méretek milliméterben (hossz × szélesség × vastagság). A betűjelek a lépéseknél is szerepelnek.</p><table><thead><tr><th></th><th>Megnevezés</th><th>Méret</th><th class="c">Db</th></tr></thead><tbody>' +
+       parts.map(p => '<tr><td>' + lt(p) + '</td><td>' + esc(p[0]) + '<br><small style="color:var(--mut)">' + (p[4] === 'Front' ? 'front színben' : p[4] === 'HDF' ? 'HDF hátfal' : 'korpusz színben') + '</small></td><td>' + p[1] + ' × ' + p[2] + ' × ' + p[3] + '</td><td class="c">' + p[5] + '</td></tr>').join('') + '</tbody></table></section>';
+  h += '<section class="page"><h2>Vasalatok</h2><table><thead><tr><th>Megnevezés</th><th>Kivitel</th><th class="r">Mennyiség</th></tr></thead><tbody>' +
+       u.hw.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1] === '–' ? '' : r[1]) + '</td><td class="r">' + r[2] + ' ' + esc(r[3]) + '</td></tr>').join('') + '</tbody></table>' +
+       '<p class="sub" style="margin-top:14px">A csavarok és tiplik kis mennyiségben tartalékkal érkeznek.</p></section>';
+  h += '<section class="page"><h2>Robbantott ábra</h2><img class="fig" src="img/' + key + '_robbantott.jpg" alt="Robbantott ábra"></section>';
+  const byName = n => parts.filter(p => n.includes(p[0])).map(p => p.l);
+  h += '<section class="page"><h2>Összeszerelés lépésről lépésre</h2><div class="legend"><span><i style="background:#e8913a"></i>ebben a lépésben</span><span><i style="background:#cfcac4"></i>már összeszerelve</span></div>' +
+       u.steps.map((s, i) => '<div class="step"><img class="fig" src="img/' + key + '_' + (i + 1) + '.jpg" alt="' + (i + 1) + '. lépés" loading="lazy"><div><h2><span class="n">' + (i + 1) + '</span>' + esc(s.t) + '</h2><p>' + esc(s.d) + '</p>' +
+         (s.p && s.p.length ? '<div class="use">' + parts.filter(p => s.p.includes(p[0])).map(p => '<span>' + p.l + ' – ' + esc(p[0]) + ' ×' + p[5] + '</span>').join('') + '</div>' : '') + '</div></div>').join('') + '</section>';
+  h += '<section class="page"><h2>Ápolás</h2><p>A laminált felületet puha, enyhén nedves ruhával tisztítsa, súrolószert és oldószert ne használjon. Az ajtókat a zsanérok három csavarjával (oldalt, magasság, mélység) utólag is beállíthatja. Kérdés esetén írjon nekünk: <a href="mailto:info@nakom.hu">info@nakom.hu</a>.</p></section>';
+  m.innerHTML = h;
+})();
+</script>
+</body>
+</html>
